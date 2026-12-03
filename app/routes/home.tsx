@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useCart } from "../components/cart";
+import { MaterialInfo } from "../components/material-info";
 import { InPlaceImageZoom } from "../components/in-place-image-zoom";
 import { LeftArrowIcon } from "../components/icons/left-arrow";
 import { PlusIcon } from "../components/icons/plus";
@@ -381,7 +382,14 @@ function Storefront({ products }: { products: Product[] }) {
           <div className="product-focus__details">
             <div className="product-focus__caption">
               <h1>{selectedProduct.name}</h1>
-              <span>{formatMoney(selectedVariant.price)}</span>
+              <div className="product-focus__price">
+                <MaterialInfo
+                  key={selectedProduct.id}
+                  productName={selectedProduct.name}
+                  detailsHtml={selectedVariant.materialDetailsHtml ?? selectedProduct.materialDetailsHtml}
+                />
+                <span>{formatMoney(selectedVariant.price)}</span>
+              </div>
             </div>
             {productDescriptionHtml ? (
               <div

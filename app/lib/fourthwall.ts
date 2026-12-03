@@ -40,6 +40,7 @@ export interface ProductVariant {
   color?: string;
   size?: string;
   selectionValue?: string;
+  materialDetailsHtml?: string;
   available: boolean;
   images: ProductImage[];
 }
@@ -51,6 +52,7 @@ export interface Product {
   selectionLabel?: string;
   description: string;
   descriptionHtml: string;
+  materialDetailsHtml: string;
   available: boolean;
   images: ProductImage[];
   variants: ProductVariant[];
@@ -164,6 +166,7 @@ export function parseProduct(value: unknown): Product {
     name: requireString(product.name, "product name"),
     description: productDescriptionHtmlToText(descriptionHtml),
     descriptionHtml,
+    materialDetailsHtml: readMaterialDetails(product.additionalInformation),
     available: readType(product.state) === "AVAILABLE",
     images: requireArray(product.images, "product images").map(parseImage),
     variants,
@@ -180,6 +183,18 @@ export function parseCart(value: unknown): Cart {
     id: requireString(cart.id, "cart id"),
     items: requireArray(cart.items, "cart items").map(parseCartItem),
   };
+}
+
+function readMaterialDetails(value: unknown): string {
+  if (!Array.isArray(value)) {
+    return "";
+  }
+
+  return value
+    .filter(isRecord)
+    .filter((section) => section.type === "MORE_DETAILS")
+    .map((section) => typeof section.bodyHtml === "string" ? section.bodyHtml : "")
+    .join("\n");
 }
 
 function parseVariant(value: unknown): ProductVariant {

@@ -463,7 +463,7 @@ select:focus-visible {
 }
 
 .product-focus__caption h1,
-.product-focus__caption > span {
+.product-focus__price > span {
   font-size: var(--type-display);
   font-weight: 400;
   letter-spacing: -0.025em;
@@ -476,7 +476,7 @@ select:focus-visible {
   white-space: nowrap;
 }
 
-.product-focus__caption > span {
+.product-focus__price > span {
   flex: none;
 }
 
@@ -509,6 +509,80 @@ select:focus-visible {
 
 .product-focus__details {
   min-width: 0;
+}
+
+.product-focus__price,
+.product-price {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.material-info__trigger,
+.material-info__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.material-info__dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.material-info__dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+body:has(.material-info__dialog[open]) {
+  overflow: hidden;
+}
+
+.material-info__panel {
+  position: relative;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  padding-right: 4rem;
+}
+
+.material-info__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.material-info__content {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.material-info__content :is(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.material-info__content > :first-child {
+  margin-top: 0;
+}
+
+.material-info__content > :last-child {
+  margin-bottom: 0;
+}
+
+.material-info__content a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .product-focus__description {

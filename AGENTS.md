@@ -68,6 +68,7 @@ Fourthwall-specific behavior already accounted for:
 - The homepage requests `/v1/collections/all/products` and follows `paging.hasNextPage` until every page is loaded.
 - The live collection response does not reliably include the documented `type` or `createdAt` fields. Catalog entries are recognized by their `variants` array, and API order is preserved.
 - Product details come from `/v1/products/<slug>`.
+- Materials and care come from `additionalInformation` sections with type `MORE_DETAILS`, available in both collection and product responses. Sanitize their `bodyHtml` before display; grouped product variants retain their own member's details.
 - Fourthwall's collection response and image CDN can briefly lag behind product-detail updates. The application does not implement an image cache.
 - The cart ID is persisted under `30shirts.cc-cart`.
 - Checkout is hosted by Fourthwall. Update its visible shop name in the Fourthwall dashboard; that text is not controlled by this repository.
@@ -82,7 +83,8 @@ Fourthwall-specific behavior already accounted for:
 - Products with no available `S`–`2XL` variant display an orange `sold out` badge over both the focused artwork and archive preview, and their add button is disabled.
 - Cart creation, restoration, item addition, item removal, totals, and checkout redirects are implemented.
 - Product availability and variant stock are derived from Fourthwall responses.
-- The app currently has no dedicated automated test suite.
+- A woven-swatch icon beside the focused product price opens a native modal dialog with Fourthwall's materials and care details. Missing details display an unavailable message. The same control is present on product pages.
+- Material parser boundary tests run with `bun test tests/material-details.test.ts`.
 
 ## Commands
 

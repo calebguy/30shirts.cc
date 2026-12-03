@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="600" viewBox="0 0 1650 600" role="img" aria-labelledby="title description">
+  <title id="title">Test Code Integrate Deploy Release Steer feedback loops</title>
+  <desc id="description">Embroidery artwork with thin feedback curves, sharp filled arrowheads, and spaced labels.</desc>
+  <defs>
+    <marker id="arrow-white" markerWidth="30" markerHeight="26" refX="28" refY="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L30 13L0 26L8 13Z" fill="#fff8f4"/>
+    </marker>
+    <marker id="arrow-pink" markerWidth="30" markerHeight="26" refX="28" refY="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L30 13L0 26L8 13Z" fill="#e34b7b"/>
+    </marker>
+    <marker id="arrow-burgundy" markerWidth="30" markerHeight="26" refX="28" refY="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L30 13L0 26L8 13Z" fill="#7b1838"/>
+    </marker>
+    <marker id="arrow-black" markerWidth="30" markerHeight="26" refX="28" refY="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L30 13L0 26L8 13Z" fill="#171014"/>
+    </marker>
+  </defs>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M360 282C360 238 75 238 75 282" stroke="#fff8f4"/>
+    <path d="M75 320C75 410 360 410 360 365" stroke="#fff8f4" marker-end="url(#arrow-white)"/>
+
+    <path d="M630 282C630 194 75 194 75 282" stroke="#e34b7b"/>
+    <path d="M75 320C75 450 630 450 630 365" stroke="#e34b7b" marker-end="url(#arrow-pink)"/>
+
+    <path d="M910 282C910 150 75 150 75 282" stroke="#e34b7b"/>
+    <path d="M75 320C75 490 910 490 910 365" stroke="#e34b7b" marker-end="url(#arrow-pink)"/>
+
+    <path d="M1190 282C1190 106 75 106 75 282" stroke="#7b1838"/>
+    <path d="M75 320C75 530 1190 530 1190 365" stroke="#7b1838" marker-end="url(#arrow-burgundy)"/>
+
+    <path d="M1460 282C1460 62 75 62 75 282" stroke="#171014"/>
+    <path d="M75 320C75 570 1460 570 1460 365" stroke="#171014" marker-end="url(#arrow-black)"/>
+  </g>
+
+  <g fill="#171014" font-family="Helvetica Neue, Arial, sans-serif" font-size="52" font-weight="500" letter-spacing="2" text-anchor="middle">
+    <text x="75" y="342">Test</text>
+    <text x="360" y="342">Code</text>
+    <text x="630" y="342">Integrate</text>
+    <text x="910" y="342">Deploy</text>
+    <text x="1190" y="342">Release</text>
+    <text x="1460" y="342">Steer</text>
+  </g>
+</svg>

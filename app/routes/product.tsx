@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { AddToCartButton } from "../components/cart";
+import { MaterialInfo } from "../components/material-info";
 import { formatMoney, type Product } from "../lib/fourthwall";
 import {
   getDisplayedVariants,
@@ -93,7 +94,14 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
         <section className="product-page__details">
           <h1>{product.name}</h1>
-          <p className="product-price">{formatMoney(selectedVariant.price)}</p>
+          <div className="product-price">
+            <MaterialInfo
+              key={product.id}
+              productName={product.name}
+              detailsHtml={selectedVariant.materialDetailsHtml ?? product.materialDetailsHtml}
+            />
+            <span>{formatMoney(selectedVariant.price)}</span>
+          </div>
           <div
             className="product-description"
             dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}

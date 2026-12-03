@@ -83,7 +83,7 @@ export async function listProducts(
     url.searchParams.set("page", String(pageNumber));
 
     const page = parseProductPage(await getJson(url, request.signal));
-    products.push(...page.products.map(sanitizeProductDescription));
+    products.push(...page.products.map(sanitizeProductContent));
     hasNextPage = page.hasNextPage;
     pageNumber += 1;
   }
@@ -146,7 +146,7 @@ async function getSingleProduct(request: ProductRequest): Promise<Product> {
     request,
   );
   const value = await getJson(url, request.signal);
-  return sanitizeProductDescription(parseProduct(value));
+  return sanitizeProductContent(parseProduct(value));
 }
 
 function createGroupedProduct(
@@ -168,6 +168,7 @@ function createGroupedProduct(
     return product.variants.map((variant) => ({
       ...variant,
       selectionValue,
+      materialDetailsHtml: product.materialDetailsHtml,
       available: product.available && variant.available,
     }));
   });
@@ -186,19 +187,24 @@ function createGroupedProduct(
   };
 }
 
-function sanitizeProductDescription(product: Product): Product {
-  const descriptionHtml = sanitizeHtml(product.descriptionHtml, {
-    allowedTags: PRODUCT_DESCRIPTION_TAGS,
-    allowedAttributes: { a: ["href"] },
-    allowedSchemes: ["http", "https", "mailto"],
-    allowProtocolRelative: false,
-  });
+function sanitizeProductContent(product: Product): Product {
+  const descriptionHtml = sanitizeProductHtml(product.descriptionHtml);
 
   return {
     ...product,
     description: productDescriptionHtmlToText(descriptionHtml),
     descriptionHtml,
+    materialDetailsHtml: sanitizeProductHtml(product.materialDetailsHtml),
   };
+}
+
+function sanitizeProductHtml(html: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: PRODUCT_DESCRIPTION_TAGS,
+    allowedAttributes: { a: ["href"] },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowProtocolRelative: false,
+  });
 }
 
 async function getJson(url: URL, signal: AbortSignal): Promise<unknown> {
