@@ -28,13 +28,8 @@ import {
   isSoldOut,
   usePreferredColorScheme,
 } from "../lib/product-variants";
+import { createSocialMetadata, type SocialMetadata } from "../lib/social-metadata";
 import type { Route } from "./+types/home";
-
-interface SocialMetadata {
-  canonicalUrl: string;
-  ogImageAlt: string;
-  ogImageUrl: string;
-}
 
 interface ReadyStorefront extends SocialMetadata {
   state: "ready";
@@ -46,8 +41,6 @@ interface UnconfiguredStorefront extends SocialMetadata {
 }
 
 type LoaderData = ReadyStorefront | UnconfiguredStorefront;
-
-const OG_IMAGE_VERSION = "4";
 
 type ProductView = "front" | "back";
 
@@ -82,15 +75,11 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs): Promise<LoaderData> {
-  const canonicalUrl = new URL("/", request.url).href;
-  const fallbackImageUrl = new URL("/og-fallback.png", request.url).href;
   const storefront = getStorefrontConfig();
   if (!storefront) {
     return {
       state: "unconfigured",
-      canonicalUrl,
-      ogImageAlt: "30shirts.cc",
-      ogImageUrl: fallbackImageUrl,
+      ...createSocialMetadata([], request.url),
     };
   }
 
@@ -99,28 +88,11 @@ export async function loader({ request }: Route.LoaderArgs): Promise<LoaderData>
     currency: storefront.currency,
     signal: request.signal,
   });
-  const latestProduct = products[0];
-
   return {
     state: "ready",
     products,
-    canonicalUrl,
-    ogImageAlt: latestProduct
-      ? `${latestProduct.name} product from 30shirts.cc`
-      : "30shirts.cc",
-    ogImageUrl: latestProduct
-      ? createOgImageUrl(latestProduct.slug, request.url)
-      : fallbackImageUrl,
+    ...createSocialMetadata(products, request.url),
   };
-}
-
-function createOgImageUrl(productSlug: string, requestUrl: string): string {
-  const url = new URL(
-    `/og/${encodeURIComponent(productSlug)}/image.png`,
-    requestUrl,
-  );
-  url.searchParams.set("v", OG_IMAGE_VERSION);
-  return url.href;
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {

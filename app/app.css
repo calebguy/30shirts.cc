@@ -554,30 +554,35 @@ body:has(.material-info__dialog[open]) {
 .material-info__panel {
   position: relative;
   padding: clamp(1rem, 4vw, 1.75rem);
-  padding-right: 4rem;
 }
 
 .material-info__close {
   position: absolute;
   top: 0.5rem;
-  right: 0.5rem;
+  right: calc(clamp(1rem, 4vw, 1.75rem) - 1rem);
 }
 
 .material-info__content {
+  padding-right: 2.25rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .material-info__content :is(ul, ol) {
-  padding-left: 1.25rem;
+  padding-left: 0;
+  list-style-position: inside;
 }
 
-.material-info__content > :first-child {
-  margin-top: 0;
+.material-info__content > * {
+  margin-block: 0;
 }
 
-.material-info__content > :last-child {
-  margin-bottom: 0;
+.material-info__content > :empty {
+  display: none;
+}
+
+.material-info__content > :not(:empty) ~ :not(:empty) {
+  margin-top: 1em;
 }
 
 .material-info__content a {

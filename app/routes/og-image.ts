@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 
 import { getProduct, getStorefrontConfig } from "../lib/fourthwall.server";
+import { getSocialProductImage } from "../lib/social-metadata";
 import type { Route } from "./+types/og-image";
 
 const TEMPLATE_PATH = "/og-template.png";
@@ -28,8 +29,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       currency: storefront.currency,
       signal: request.signal,
     });
-    const productImage =
-      product.images[0] ?? product.variants[0]?.images[0];
+    const productImage = getSocialProductImage(
+      product,
+      new URL(request.url).searchParams,
+    );
 
     if (!productImage) {
       throw new Error("Fourthwall returned a product without an OG image.");
