@@ -363,6 +363,10 @@ function Storefront({ products }: { products: Product[] }) {
                 <span>{formatMoney(selectedVariant.price)}</span>
               </div>
             </div>
+            {displayedVariants.length === 1 && selectedVariant.size &&
+              !selectedProduct.description.includes(selectedVariant.size) ? (
+              <p className="product-single-option">{selectedVariant.size}</p>
+            ) : null}
             {productDescriptionHtml ? (
               <div
                 className="product-focus__description"
@@ -376,27 +380,29 @@ function Storefront({ products }: { products: Product[] }) {
           className="purchase-panel"
           aria-label={`Purchase ${selectedProduct.name}`}
         >
-          <fieldset className="variant-options">
-            <legend className="visually-hidden">
-              {variantSelectionLabel}
-            </legend>
-            <div>
-              {displayedVariants.map((variant) => (
-                <button
-                  className={
-                    variant.id === selectedVariant.id ? "is-selected" : undefined
-                  }
-                  type="button"
-                  aria-pressed={variant.id === selectedVariant.id}
-                  disabled={!variant.available}
-                  key={variant.id}
-                  onClick={() => selectVariant(variant)}
-                >
-                  {getVariantSelectionValue(variant)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {displayedVariants.length > 1 ? (
+            <fieldset className={selectedProduct.selectionLabel ? "variant-options variant-options--named" : "variant-options"}>
+              <legend className="visually-hidden">
+                {variantSelectionLabel}
+              </legend>
+              <div>
+                {displayedVariants.map((variant) => (
+                  <button
+                    className={
+                      variant.id === selectedVariant.id ? "is-selected" : undefined
+                    }
+                    type="button"
+                    aria-pressed={variant.id === selectedVariant.id}
+                    disabled={!variant.available}
+                    key={variant.id}
+                    onClick={() => selectVariant(variant)}
+                  >
+                    {getVariantSelectionValue(variant)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
 
           <button
             className="quick-add"

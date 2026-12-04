@@ -107,26 +107,30 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
           />
 
-          <label className="variant-picker">
-            <span>{getVariantSelectionLabel(product)}</span>
-            <select
-              value={selectedVariant.id}
-              onChange={(event) => {
-                setSelectedVariantId(event.target.value);
-              }}
-            >
-              {displayedVariants.map((variant) => (
-                <option
-                  value={variant.id}
-                  disabled={!variant.available}
-                  key={variant.id}
-                >
-                  {getVariantSelectionValue(variant)}
-                  {variant.available ? "" : " — Sold out"}
-                </option>
-              ))}
-            </select>
-          </label>
+          {displayedVariants.length > 1 ? (
+            <label className="variant-picker">
+              <span>{getVariantSelectionLabel(product)}</span>
+              <select
+                value={selectedVariant.id}
+                onChange={(event) => {
+                  setSelectedVariantId(event.target.value);
+                }}
+              >
+                {displayedVariants.map((variant) => (
+                  <option
+                    value={variant.id}
+                    disabled={!variant.available}
+                    key={variant.id}
+                  >
+                    {getVariantSelectionValue(variant)}
+                    {variant.available ? "" : " — Sold out"}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : selectedVariant.size && !product.description.includes(selectedVariant.size) ? (
+            <p className="product-single-option">{selectedVariant.size}</p>
+          ) : null}
 
           <AddToCartButton variantId={selectedVariant.id} />
         </section>
