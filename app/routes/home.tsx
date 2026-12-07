@@ -363,10 +363,6 @@ function Storefront({ products }: { products: Product[] }) {
                 <span>{formatMoney(selectedVariant.price)}</span>
               </div>
             </div>
-            {displayedVariants.length === 1 && selectedVariant.size &&
-              !selectedProduct.description.includes(selectedVariant.size) ? (
-              <p className="product-single-option">{selectedVariant.size}</p>
-            ) : null}
             {productDescriptionHtml ? (
               <div
                 className="product-focus__description"

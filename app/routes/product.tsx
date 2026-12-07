@@ -128,8 +128,6 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                 ))}
               </select>
             </label>
-          ) : selectedVariant.size && !product.description.includes(selectedVariant.size) ? (
-            <p className="product-single-option">{selectedVariant.size}</p>
           ) : null}
 
           <AddToCartButton variantId={selectedVariant.id} />

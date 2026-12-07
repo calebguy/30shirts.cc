@@ -562,6 +562,12 @@ body:has(.material-info__dialog[open]) {
   right: calc(clamp(1rem, 4vw, 1.75rem) - 1rem);
 }
 
+.material-info__heading {
+  margin: 0 2.25rem 0.5rem 0;
+  font-size: inherit;
+  line-height: 1.6;
+}
+
 .material-info__content {
   padding-right: 2.25rem;
   line-height: 1.6;
@@ -577,12 +583,13 @@ body:has(.material-info__dialog[open]) {
   margin-block: 0;
 }
 
-.material-info__content > :empty {
+.material-info__content > :empty,
+.material-info__content > p:has(> br:only-child) {
   display: none;
 }
 
 .material-info__content > :not(:empty) ~ :not(:empty) {
-  margin-top: 1em;
+  margin-top: 0.5em;
 }
 
 .material-info__content a {
@@ -622,11 +629,6 @@ body:has(.material-info__dialog[open]) {
 :is(.product-focus__description, .product-description) :is(ol, ul) {
   margin: 0 0 1em;
   padding-left: 1.25em;
-}
-
-.product-single-option {
-  margin: 0;
-  font-size: var(--type-caption);
 }
 
 .purchase-panel {

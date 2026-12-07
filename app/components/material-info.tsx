@@ -11,6 +11,10 @@ export function MaterialInfo({ productName, detailsHtml }: MaterialInfoProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dialogId = useId();
   const hasDetails = Boolean(productDescriptionHtmlToText(detailsHtml));
+  const formattedDetailsHtml = detailsHtml.replace(
+    /<p>\s*(?:<(?:strong|b)>\s*)?Care instructions\s*:?(?:\s|&nbsp;)*(?:<\/(?:strong|b)>\s*)?<\/p>/gi,
+    "<p><strong>Care instructions</strong></p>",
+  );
 
   return (
     <>
@@ -60,10 +64,13 @@ export function MaterialInfo({ productName, detailsHtml }: MaterialInfoProps) {
             </svg>
           </button>
           {hasDetails ? (
-            <div
-              className="material-info__content"
-              dangerouslySetInnerHTML={{ __html: detailsHtml }}
-            />
+            <>
+              <h2 className="material-info__heading">Materials</h2>
+              <div
+                className="material-info__content"
+                dangerouslySetInnerHTML={{ __html: formattedDetailsHtml }}
+              />
+            </>
           ) : (
             <p>Material details aren’t available for this item yet.</p>
           )}
