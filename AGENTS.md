@@ -66,7 +66,7 @@ https://<checkout-domain>/checkout/?cartCurrency=<currency>&cartId=<cart-id>
 Fourthwall-specific behavior already accounted for:
 
 - The homepage requests `/v1/collections/all/products` and follows `paging.hasNextPage` until every page is loaded.
-- The live collection response does not reliably include the documented `type` or `createdAt` fields. Catalog entries are recognized by their `variants` array, and API order is preserved.
+- The live collection response does not reliably include the documented `type` or `createdAt` fields. Catalog entries are recognized by their `variants` array. After grouping variants, the full catalog is sorted newest first by the date in each product name (`MM-DD` uses the collection year, 2026; `MM-DD-YYYY` uses its explicit year). Undated or invalid names follow dated products, preserving API order for ties.
 - Product details come from `/v1/products/<slug>`.
 - Materials and care come from `additionalInformation` sections with type `MORE_DETAILS`, available in both collection and product responses. Sanitize their `bodyHtml` before display; grouped product variants retain their own member's details.
 - Fourthwall's collection response and image CDN can briefly lag behind product-detail updates. The application does not implement an image cache.

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import sanitizeHtml from "sanitize-html";
+import { sortProductsByDate } from "./product-order";
 
 import type { Currency, Product, StorefrontConfig } from "./fourthwall";
 import {
@@ -88,7 +89,8 @@ export async function listProducts(
     pageNumber += 1;
   }
 
-  return applyProductGroups(products, request);
+  const catalog = await applyProductGroups(products, request);
+  return sortProductsByDate(catalog);
 }
 
 export async function getProduct(
