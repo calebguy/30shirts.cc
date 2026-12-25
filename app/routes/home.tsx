@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import { useCart } from "../components/cart";
 import { MaterialInfo } from "../components/material-info";
@@ -43,6 +43,30 @@ interface UnconfiguredStorefront extends SocialMetadata {
 type LoaderData = ReadyStorefront | UnconfiguredStorefront;
 
 type ProductView = "front" | "back";
+
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+  formMethod,
+}: ShouldRevalidateFunctionArgs) {
+  if (
+    formMethod ||
+    currentUrl.pathname !== nextUrl.pathname ||
+    currentUrl.search === nextUrl.search
+  ) {
+    return defaultShouldRevalidate;
+  }
+  const currentSearch = new URLSearchParams(currentUrl.search);
+  const nextSearch = new URLSearchParams(nextUrl.search);
+  for (const parameter of ["view", "product", "variant", "size"]) {
+    currentSearch.delete(parameter);
+    nextSearch.delete(parameter);
+  }
+  return currentSearch.toString() === nextSearch.toString()
+    ? false
+    : defaultShouldRevalidate;
+}
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const title = "30shirts.cc";
@@ -113,48 +137,35 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
 function Storefront({ products }: { products: Product[] }) {
   const colorScheme = usePreferredColorScheme();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isGrid = searchParams.get("view") === "grid";
   const requestedProductId = searchParams.get("product");
-  const initialProduct =
+  const selectedProduct =
     products.find((product) => product.id === requestedProductId) ?? products[0];
   const requestedVariantId = searchParams.get("variant");
-  const requestedSize = searchParams.get("size");
-  const displayedInitialVariants = getDisplayedVariants(
-    initialProduct,
+  const requestedSize = searchParams.get("size") ?? undefined;
+  const displayedVariants = getDisplayedVariants(
+    selectedProduct,
     colorScheme,
   );
-  const initialVariant =
-    displayedInitialVariants.find(
+  const selectedVariant =
+    displayedVariants.find(
       (variant) => variant.id === requestedVariantId,
     ) ??
-    displayedInitialVariants.find(
+    (requestedSize ? displayedVariants.find(
       (variant) => variant.size === requestedSize,
-    ) ??
-    getInitialVariant(initialProduct, colorScheme);
-  const [selection, setSelection] = useState(() => ({
-    productId: initialProduct.id,
-    selectedVariantId: initialVariant.id,
-    preferredSize: isApparelSize(initialVariant.size)
-      ? initialVariant.size
-      : DEFAULT_SIZE,
-  }));
+    ) : undefined) ??
+    getInitialVariant(selectedProduct, colorScheme);
+  const preferredSize = isApparelSize(requestedSize)
+    ? requestedSize
+    : isApparelSize(selectedVariant.size)
+      ? selectedVariant.size
+      : DEFAULT_SIZE;
   const [productView, setProductView] = useState<ProductView>("front");
   const [activeSlide, setActiveSlide] = useState(0);
   const galleryRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<HTMLElement>(null);
   const { addItem, pending } = useCart();
-  const selectedProduct =
-    products.find((product) => product.id === selection.productId) ??
-    initialProduct;
-  const displayedVariants = getDisplayedVariants(selectedProduct, colorScheme);
-  const selectedVariant =
-    displayedVariants.find(
-      (variant) => variant.id === selection.selectedVariantId,
-    ) ??
-    displayedVariants.find(
-      (variant) => variant.size === selection.preferredSize,
-    ) ??
-    getInitialVariant(selectedProduct, colorScheme);
   const selectedImages =
     selectedVariant.images.length > 0
       ? selectedVariant.images
@@ -179,49 +190,64 @@ function Storefront({ products }: { products: Product[] }) {
   const nextProductView =
     activeProductView === "front" && selectedBackImage ? "back" : "front";
 
-  function selectProduct(product: Product) {
-    if (product.id === selectedProduct.id) {
-      return;
-    }
+  const gridScrollPosition = useRef(0);
+  const previousGridView = useRef(isGrid);
 
-    const nextVariant =
-      getDisplayedVariants(product, colorScheme).find(
-        (variant) => variant.size === selection.preferredSize,
-      ) ?? getInitialVariant(product, colorScheme);
-    const preferredSize = isApparelSize(nextVariant.size)
-      ? nextVariant.size
-      : selection.preferredSize;
+  useEffect(() => {
+    if (!isGrid) return;
+    const rememberScroll = () => {
+      if (new URLSearchParams(window.location.search).get("view") === "grid") {
+        gridScrollPosition.current = window.scrollY;
+      }
+    };
+    window.addEventListener("scroll", rememberScroll, { passive: true });
+    return () => window.removeEventListener("scroll", rememberScroll);
+  }, [isGrid]);
 
-    setSelection({
-      productId: product.id,
-      selectedVariantId: nextVariant.id,
-      preferredSize,
+  useLayoutEffect(() => {
+    if (previousGridView.current === isGrid) return;
+    previousGridView.current = isGrid;
+    window.scrollTo({
+      top: isGrid ? gridScrollPosition.current : 0,
+      behavior: "instant",
     });
-    replaceGalleryUrl(product.id, nextVariant);
+  }, [isGrid]);
+
+  useEffect(() => {
     setActiveSlide(0);
     setProductView("front");
+  }, [isGrid, selectedProduct.id]);
 
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      const behavior = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches
-        ? "auto"
-        : "smooth";
+  function updateSelection(product: Product, variant: ProductVariant) {
+    const search = new URLSearchParams(searchParams);
+    search.delete("view");
+    search.set("product", product.id);
+    search.set("variant", variant.id);
+    // Keep the preferred apparel size when browsing products with other options.
+    search.set("size", isApparelSize(variant.size) ? variant.size : preferredSize);
+    setSearchParams(search, { replace: !isGrid, preventScrollReset: true });
+  }
+
+  function selectProduct(product: Product) {
+    if (product.id === selectedProduct.id && !isGrid) return;
+    const nextVariant = getDisplayedVariants(product, colorScheme).find(
+      (variant) => variant.size === preferredSize,
+    ) ?? getInitialVariant(product, colorScheme);
+
+    if (isGrid) gridScrollPosition.current = window.scrollY;
+    updateSelection(product, nextVariant);
+    if (isGrid || window.matchMedia("(max-width: 760px)").matches) {
       requestAnimationFrame(() => {
+        focusRef.current?.focus({ preventScroll: true });
+        const behavior = isGrid || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant" : "smooth";
         focusRef.current?.scrollIntoView({ behavior, block: "start" });
       });
     }
   }
 
   function selectVariant(variant: ProductVariant) {
-    setSelection((current) => ({
-      ...current,
-      selectedVariantId: variant.id,
-      preferredSize: isApparelSize(variant.size)
-        ? variant.size
-        : current.preferredSize,
-    }));
-    replaceGalleryUrl(selectedProduct.id, variant);
+    updateSelection(selectedProduct, variant);
   }
 
   function scrollToSlide(index: number) {
@@ -239,8 +265,8 @@ function Storefront({ products }: { products: Product[] }) {
   }
 
   return (
-    <main className="storefront">
-      <div className="storefront__featured">
+    <main className={`storefront${isGrid ? " storefront--grid" : ""}`}>
+      {!isGrid ? <div className="storefront__featured">
         <section className="product-focus" ref={focusRef} tabIndex={-1}>
           <div className="product-focus__viewer">
             <div
@@ -420,17 +446,17 @@ function Storefront({ products }: { products: Product[] }) {
             )}
           </button>
         </aside>
-      </div>
+      </div> : null}
 
       <section className="archive" aria-label="Product archive">
         <h2 className="visually-hidden">Product archive</h2>
         <div className="archive__list">
           {products.map((product, index) => {
-            const isSelected = product.id === selectedProduct.id;
+            const isSelected = !isGrid && product.id === selectedProduct.id;
             const soldOut = isSoldOut(product, colorScheme);
             const previewVariant =
               getDisplayedVariants(product, colorScheme).find(
-                (variant) => variant.size === selection.preferredSize,
+                (variant) => variant.size === preferredSize,
               ) ?? getInitialVariant(product, colorScheme);
             const image = previewVariant.images[0] ?? product.images[0];
             const previewImages =
@@ -443,17 +469,17 @@ function Storefront({ products }: { products: Product[] }) {
                 className={`archive-card${isSelected ? " is-selected" : ""}`}
                 type="button"
                 aria-label={`View ${product.name}${soldOut ? ", sold out" : ""}`}
-                aria-pressed={isSelected}
+                aria-pressed={isGrid ? undefined : isSelected}
                 key={product.id}
                 onClick={() => selectProduct(product)}
               >
                 <span
                   className="archive-card__artwork"
-                  data-size={previewVariant.size}
+                  data-size={isGrid ? undefined : previewVariant.size}
                 >
                   <ThumbnailBackground
                     images={previewImages}
-                    loading={index < 2 ? "eager" : "lazy"}
+                    loading={index < (isGrid ? 8 : 2) ? "eager" : "lazy"}
                   />
                   {image ? (
                     <img
@@ -461,7 +487,7 @@ function Storefront({ products }: { products: Product[] }) {
                       width={image.width}
                       height={image.height}
                       alt=""
-                      loading={index < 2 ? "eager" : "lazy"}
+                      loading={index < (isGrid ? 8 : 2) ? "eager" : "lazy"}
                     />
                   ) : null}
                   {soldOut ? (
@@ -484,17 +510,6 @@ function Storefront({ products }: { products: Product[] }) {
 
     </main>
   );
-}
-
-function replaceGalleryUrl(productId: string, variant: ProductVariant) {
-  const search = new URLSearchParams({
-    product: productId,
-    variant: variant.id,
-  });
-  if (variant.size) {
-    search.set("size", variant.size);
-  }
-  window.history.replaceState(window.history.state, "", `/?${search}`);
 }
 
 function StorefrontSetup() {

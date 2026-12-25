@@ -1,6 +1,8 @@
 import {
   isRouteErrorResponse,
   Links,
+  Link,
+  useLocation,
   Meta,
   NavLink,
   Outlet,
@@ -9,6 +11,8 @@ import {
 } from "react-router";
 
 import { CartButton, CartProvider } from "./components/cart";
+import { FocusViewIcon } from "./components/icons/focus-view";
+import { GridViewIcon } from "./components/icons/grid-view";
 import type { StorefrontConfig } from "./lib/fourthwall";
 import { getStorefrontConfig } from "./lib/fourthwall.server";
 import type { Route } from "./+types/root";
@@ -49,9 +53,41 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
+  const location = useLocation();
+  const search = new URLSearchParams(location.search);
+  const isGrid = search.get("view") === "grid";
+  search.delete("view");
+  const focusUrl = `/?${search}`;
+  search.set("view", "grid");
+  const gridUrl = `/?${search}`;
+
   return (
     <CartProvider config={loaderData.storefront}>
-      <CartButton />
+      <header className="storefront-controls">
+        {location.pathname === "/" && loaderData.storefront ? (
+          <nav className="view-toggle" aria-label="Catalog view">
+            <Link
+              to={focusUrl}
+              preventScrollReset
+              aria-label="Focus view"
+              title="Focus view"
+              aria-current={!isGrid ? "page" : undefined}
+            >
+              <FocusViewIcon />
+            </Link>
+            <Link
+              to={gridUrl}
+              preventScrollReset
+              aria-label="Grid view"
+              title="Grid view"
+              aria-current={isGrid ? "page" : undefined}
+            >
+              <GridViewIcon />
+            </Link>
+          </nav>
+        ) : null}
+        <CartButton />
+      </header>
       <Outlet />
     </CartProvider>
   );

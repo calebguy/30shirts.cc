@@ -81,11 +81,66 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
-.cart-trigger {
+.storefront-controls {
   position: fixed;
   z-index: 20;
-  top: 1rem;
+  top: 0.5rem;
   right: 1rem;
+  left: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 2.75rem;
+  color: #fff;
+  background: transparent;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.storefront-controls a {
+  pointer-events: auto;
+}
+
+.storefront-controls .cart-trigger {
+  margin-left: auto;
+}
+
+.storefront-controls a:focus-visible {
+  outline-color: currentColor;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.view-toggle a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: inherit;
+}
+
+.view-toggle svg {
+  width: clamp(1.25rem, 2vw, 1.75rem);
+  height: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.view-toggle a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  right: 25%;
+  height: 1px;
+  background: currentColor;
+}
+
+.cart-trigger {
   display: flex;
   align-items: center;
   padding: 0;
@@ -497,10 +552,6 @@ select:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.product-focus__slide--shirt .thumbnail-background img {
-  object-fit: contain;
 }
 
 .product-focus__artwork {
@@ -1455,5 +1506,50 @@ body:has(.material-info__dialog[open]) {
 
   .quick-add__spinner {
     animation: none;
+  }
+}
+
+.storefront--grid {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  padding: 4.5rem 1rem 2rem;
+}
+
+.storefront--grid .archive {
+  overflow: visible;
+}
+
+.storefront--grid .archive__list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem 1rem;
+  padding: 0;
+}
+
+.storefront--grid .archive-card__artwork > img {
+  transform: scale(0.9);
+}
+
+.storefront--grid .archive-card__caption {
+  display: flex;
+  gap: 0.5rem;
+  padding-right: 0;
+}
+
+@media (max-width: 1024px) and (min-width: 761px) {
+  .storefront--grid .archive__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .storefront--grid .archive__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+  }
+
+  .storefront-controls {
+    gap: 1.25rem;
   }
 }
