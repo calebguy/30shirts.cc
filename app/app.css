@@ -1556,10 +1556,19 @@ body:has(.material-info__dialog[open]) {
 }
 
 .storefront__note {
-  margin: 3rem 0 0;
-  color: var(--muted);
+  margin: 2rem 0 0;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text);
   font-size: 0.875rem;
+  font-style: italic;
+  font-synthesis: style;
   line-height: 1.5;
+}
+
+.storefront:not(.storefront--grid) .storefront__note {
+  margin: 1rem 0 2rem;
+  padding-inline: 1rem;
 }
 
 @media (max-width: 1024px) and (min-width: 761px) {

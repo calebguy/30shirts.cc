@@ -502,16 +502,12 @@ function Storefront({ products }: { products: Product[] }) {
             );
           })}
         </div>
+        <p className="storefront__note">I made 30 things for my 30th birthday</p>
       </section>
-
-      {isGrid ? (
-        <p className="storefront__note">made 30 things because i turned 30</p>
-      ) : null}
 
       <p className="visually-hidden" aria-live="polite">
         {selectedProduct.name} selected
       </p>
-
     </main>
   );
 }
