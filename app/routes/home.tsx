@@ -138,7 +138,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 function Storefront({ products }: { products: Product[] }) {
   const colorScheme = usePreferredColorScheme();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isGrid = searchParams.get("view") === "grid";
+  const isGrid = searchParams.get("view") !== "focus";
   const requestedProductId = searchParams.get("product");
   const selectedProduct =
     products.find((product) => product.id === requestedProductId) ?? products[0];
@@ -196,7 +196,7 @@ function Storefront({ products }: { products: Product[] }) {
   useEffect(() => {
     if (!isGrid) return;
     const rememberScroll = () => {
-      if (new URLSearchParams(window.location.search).get("view") === "grid") {
+      if (new URLSearchParams(window.location.search).get("view") !== "focus") {
         gridScrollPosition.current = window.scrollY;
       }
     };
@@ -220,7 +220,7 @@ function Storefront({ products }: { products: Product[] }) {
 
   function updateSelection(product: Product, variant: ProductVariant) {
     const search = new URLSearchParams(searchParams);
-    search.delete("view");
+    search.set("view", "focus");
     search.set("product", product.id);
     search.set("variant", variant.id);
     // Keep the preferred apparel size when browsing products with other options.

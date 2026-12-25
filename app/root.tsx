@@ -55,26 +55,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
   const search = new URLSearchParams(location.search);
-  const isGrid = search.get("view") === "grid";
-  search.delete("view");
-  const focusUrl = `/?${search}`;
+  const isGrid = search.get("view") !== "focus";
   search.set("view", "grid");
   const gridUrl = `/?${search}`;
+  search.set("view", "focus");
+  const focusUrl = `/?${search}`;
 
   return (
     <CartProvider config={loaderData.storefront}>
       <header className="storefront-controls">
         {location.pathname === "/" && loaderData.storefront ? (
           <nav className="view-toggle" aria-label="Catalog view">
-            <Link
-              to={focusUrl}
-              preventScrollReset
-              aria-label="Focus view"
-              title="Focus view"
-              aria-current={!isGrid ? "page" : undefined}
-            >
-              <FocusViewIcon />
-            </Link>
             <Link
               to={gridUrl}
               preventScrollReset
@@ -83,6 +74,15 @@ export default function App({ loaderData }: Route.ComponentProps) {
               aria-current={isGrid ? "page" : undefined}
             >
               <GridViewIcon />
+            </Link>
+            <Link
+              to={focusUrl}
+              preventScrollReset
+              aria-label="Focus view"
+              title="Focus view"
+              aria-current={!isGrid ? "page" : undefined}
+            >
+              <FocusViewIcon />
             </Link>
           </nav>
         ) : null}
