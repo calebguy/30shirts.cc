@@ -86,6 +86,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
             </Link>
           </nav>
         ) : null}
+        <span className="storefront-controls__title">30shirts.cc</span>
         <CartButton />
       </header>
       <Outlet />

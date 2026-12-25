@@ -101,6 +101,24 @@ select:focus-visible {
   pointer-events: auto;
 }
 
+.storefront-controls__title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--type-display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+@media (max-width: 360px) {
+  .storefront-controls {
+    --type-display: 1rem;
+  }
+}
+
 .storefront-controls .cart-trigger {
   margin-left: auto;
 }
@@ -1535,6 +1553,13 @@ body:has(.material-info__dialog[open]) {
   display: flex;
   gap: 0.5rem;
   padding-right: 0;
+}
+
+.storefront__note {
+  margin: 3rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 @media (max-width: 1024px) and (min-width: 761px) {
