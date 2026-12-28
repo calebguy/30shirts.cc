@@ -8,6 +8,7 @@ import { LeftArrowIcon } from "../components/icons/left-arrow";
 import { PlusIcon } from "../components/icons/plus";
 import { RightArrowIcon } from "../components/icons/right-arrow";
 import { ReferenceSlides, ThumbnailBackground } from "../components/reference-images";
+import { getCatalogView } from "../lib/catalog-view";
 import {
   FIRST_REFERENCE_IMAGE_INDEX,
   formatMoney,
@@ -138,7 +139,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 function Storefront({ products }: { products: Product[] }) {
   const colorScheme = usePreferredColorScheme();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isGrid = searchParams.get("view") !== "focus";
+  const isGrid = getCatalogView(searchParams) === "grid";
   const requestedProductId = searchParams.get("product");
   const selectedProduct =
     products.find((product) => product.id === requestedProductId) ?? products[0];
@@ -196,7 +197,7 @@ function Storefront({ products }: { products: Product[] }) {
   useEffect(() => {
     if (!isGrid) return;
     const rememberScroll = () => {
-      if (new URLSearchParams(window.location.search).get("view") !== "focus") {
+      if (getCatalogView(new URLSearchParams(window.location.search)) === "grid") {
         gridScrollPosition.current = window.scrollY;
       }
     };

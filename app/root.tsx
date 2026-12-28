@@ -13,6 +13,7 @@ import {
 import { CartButton, CartProvider } from "./components/cart";
 import { FocusViewIcon } from "./components/icons/focus-view";
 import { GridViewIcon } from "./components/icons/grid-view";
+import { getCatalogView } from "./lib/catalog-view";
 import type { StorefrontConfig } from "./lib/fourthwall";
 import { getStorefrontConfig } from "./lib/fourthwall.server";
 import type { Route } from "./+types/root";
@@ -55,7 +56,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
   const search = new URLSearchParams(location.search);
-  const isGrid = search.get("view") !== "focus";
+  const isGrid = getCatalogView(search) === "grid";
   search.set("view", "grid");
   const gridUrl = `/?${search}`;
   search.set("view", "focus");
